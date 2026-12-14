@@ -21,7 +21,7 @@ class Provider(ABC):
 
     Rules every adapter follows:
     - Inputs and outputs are the app's schemas only (ChatMessage in, StreamEvent out).
-    - Failures are raised as the errors above, never as httpx/SDK exceptions.
+    - Failures are raised as the errors in /providers/errors.py , never as httpx/SDK exceptions.
     """
 
     #: Short id used by the factory and in ModelInfo.provider, e.g. "ollama".

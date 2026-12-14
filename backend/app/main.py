@@ -8,16 +8,18 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
+from app.services.providers.ollama import OllamaProvider
 from app.config import settings
 from app.db import check_database, engine
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     await check_database()
-    app.state.ollama = httpx.AsyncClient(
-        base_url= settings.OLLAMA_URL,
-        timeout=httpx.Timeout(connect=5, read=None, write=30, pool= 5)
+    http_client = httpx.AsyncClient(
+        timeout=httpx.Timeout(connect=5, read=None, write=30, pool=5),
     )
+    app.state.http_client = http_client
+    app.state.ollama_provider = OllamaProvider(http_client, base_url=settings.OLLAMA_URL)
 
     yield
 
