@@ -13,7 +13,7 @@ class ChatMessage(BaseModel):
 
 class ChatRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
-
+    provider: str = Field(default="ollama", min_length=1)
     model: str = Field(min_length=1, examples=["llama3.2:latest"])
     messages: list[ChatMessage] = Field(min_length=1)
 

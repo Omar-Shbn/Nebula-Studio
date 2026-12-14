@@ -28,3 +28,9 @@ class ModelNotFound(ProviderError):
     def __init__(self, model: str, provider: str) -> None:
         super().__init__(f"Model '{model}' was not found on {provider}.", provider=provider)
         self.model = model
+
+class UnknownProvider(ProviderError):
+    """A request named a provider that isn't configured. Mapped to 400."""
+
+    def __init__(self, name: str) -> None:
+        super().__init__(f"Unknown provider '{name}'.", provider=name)
