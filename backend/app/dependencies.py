@@ -1,7 +1,12 @@
-import httpx
-from fastapi import Request
+from typing import Annotated
+
+from fastapi import Depends, Request
+
+from app.services.providers import ProviderFactory
 
 
-def get_ollama_client(request: Request) -> httpx.AsyncClient:
-    """The shared httpx client created in the lifespan."""
-    return request.app.state.ollama
+def get_provider_factory(request: Request) -> ProviderFactory:
+    """The ProviderFactory built in the lifespan."""
+    return request.app.state.providers
+
+ProviderFactoryDep = Annotated[ProviderFactory, Depends(get_provider_factory)]
