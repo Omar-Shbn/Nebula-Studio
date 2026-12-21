@@ -21,7 +21,10 @@ class ChatRequest(BaseModel):
 # ---------------------------------------------------------------------------
 # Models list
 # ---------------------------------------------------------------------------
-
+class ProviderStatus(BaseModel):
+    name: str
+    available: bool
+    error: str | None = None 
 
 class ModelInfo(BaseModel):
     name: str
@@ -34,7 +37,7 @@ class ModelInfo(BaseModel):
 
 class ModelsResponse(BaseModel):
     models: list[ModelInfo]
-
+    providers: list[ProviderStatus]
 
 # ---------------------------------------------------------------------------
 # Errors
