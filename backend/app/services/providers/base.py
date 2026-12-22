@@ -9,7 +9,7 @@ from collections.abc import AsyncIterator, Sequence
 
 from app.schemas import ChatMessage, ModelInfo, StreamEvent
 
-
+from collections.abc import AsyncGenerator, Sequence
 
 # ---------------------------------------------------------------------------
 # Interface
@@ -37,7 +37,7 @@ class Provider(ABC):
     @abstractmethod
     async def open_chat(
         self, model: str, messages: Sequence[ChatMessage]
-    ) -> AsyncIterator[StreamEvent]:
+    ) -> AsyncGenerator[StreamEvent, None]:
         """Start a chat and return its event stream, in two steps.
 
         1. Awaiting this connects and checks the response status. Problems raise

@@ -1,6 +1,6 @@
 """Ollama adapter: translates between Ollama's HTTP API and the app's schemas."""
 import json
-from collections.abc import AsyncIterator, Sequence
+from collections.abc import AsyncIterator, Sequence, AsyncGenerator
 from typing import Any
 
 import httpx
@@ -59,7 +59,7 @@ class OllamaProvider(Provider):
 
     async def open_chat(
         self, model: str, messages: Sequence[ChatMessage]
-    ) -> AsyncIterator[StreamEvent]:
+    ) -> AsyncGenerator[StreamEvent, None]:
         # --- Step 1: connect and check the status. Errors raise here, before
         # anything is streamed, so the route can still answer with a 404/502.
         request = self._client.build_request(
@@ -91,7 +91,7 @@ class OllamaProvider(Provider):
 
         # --- Step 2: the stream. The status is already sent by the time this
         # runs, so every failure becomes an ErrorEvent instead of an exception.
-        async def events() -> AsyncIterator[StreamEvent]:
+        async def events() -> AsyncGenerator[StreamEvent, None]:
             try:
                 async for line in response.aiter_lines():
                     if not line.strip():
