@@ -4,7 +4,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 
-import { streamChat } from '../api'
+import { ApiError, streamChat } from '../api'
 import type { ChatMessage, ChatStats, ModelInfo } from '../types'
 
 export type MessageStatus = 'streaming' | 'done' | 'stopped' | 'error'
@@ -19,6 +19,13 @@ export interface UiMessage {
   error?: string // why it failed (status 'error')
   stats?: ChatStats // from the done event
 }
+
+/**
+ * What happened to a send. `ok: false` means it failed before the reply
+ * started: nothing was added to the conversation, so the caller can keep the
+ * text in the message box and show what went wrong.
+ */
+export type SendResult = { ok: true } | { ok: false; error: string; status: number | null }
 
 type Updater = (messages: UiMessage[]) => UiMessage[]
 type Changes = Partial<UiMessage> | ((message: UiMessage) => Partial<UiMessage>)
@@ -51,9 +58,10 @@ export function useChat() {
   )
 
   const send = useCallback(
-    async (model: ModelInfo, text: string) => {
+    async (model: ModelInfo, text: string): Promise<SendResult> => {
       const content = text.trim()
-      if (!content || controllerRef.current) return // nothing to send, or already streaming
+      if (!content) return { ok: false, error: 'Write a message first.', status: null }
+      if (controllerRef.current) return { ok: false, error: 'A reply is still running.', status: null }
 
       const userMessage: UiMessage = {
         id: crypto.randomUUID(),
@@ -68,6 +76,7 @@ export function useChat() {
         .filter((m) => m.status !== 'error' && m.content)
         .map(({ role, content }) => ({ role, content }))
 
+      // Show both right away, so "Generating" appears at once.
       update((list) => [
         ...list,
         userMessage,
@@ -76,6 +85,7 @@ export function useChat() {
 
       const controller = new AbortController()
       controllerRef.current = controller
+      let started = false // true once the first event arrives
 
       try {
         const stream = streamChat(
@@ -83,6 +93,7 @@ export function useChat() {
           controller.signal,
         )
         for await (const event of stream) {
+          started = true
           if (event.type === 'token') {
             patch(assistantId, (m) => ({ content: m.content + event.content }))
           } else if (event.type === 'done') {
@@ -95,13 +106,21 @@ export function useChat() {
         if (messagesRef.current.find((m) => m.id === assistantId)?.status === 'streaming') {
           patch(assistantId, { status: 'error', error: 'The reply ended unexpectedly.' })
         }
+        return { ok: true }
       } catch (err) {
         if (isAbortError(err)) {
           patch(assistantId, { status: 'stopped' }) // Stop was pressed: keep the partial reply
-        } else {
-          const message = err instanceof Error ? err.message : 'Something went wrong.'
-          patch(assistantId, { status: 'error', error: message })
+          return { ok: true }
         }
+        const message = err instanceof Error ? err.message : 'Something went wrong.'
+        if (!started) {
+          // Failed before the reply started (Ollama down, model missing...):
+          // take both messages back out, so the text can stay in the box.
+          update((list) => list.filter((m) => m.id !== userMessage.id && m.id !== assistantId))
+          return { ok: false, error: message, status: err instanceof ApiError ? err.status : null }
+        }
+        patch(assistantId, { status: 'error', error: message })
+        return { ok: true }
       } finally {
         if (controllerRef.current === controller) controllerRef.current = null
       }

@@ -1,23 +1,407 @@
+/* Nebula Studio, Phase 1 styles. Colors and fonts from claude/ui-design.md.
+   Coral only ever means "generating"; gold is what you can act on.
+   The nebula background comes in Phase 2, the sidebar in Phase 3. */
+
+:root {
+  --ground: #0a0909;
+  --panel: #151311;
+  --panel-raised: #1a1714;
+  --line: #322d28;
+  --line-strong: #3d3731;
+  --text: #f3eee6;
+  --text-soft: #d3cabd;
+  --muted: #a99f94;
+  --bubble: #2a2521;
+
+  --gold: #f0d8a2;
+  --gold-text: #1b150a;
+  --gold-link: #e9c98a;
+
+  --coral: #f07a50;
+  --coral-line: #a8492a;
+  --coral-text: #ff9a74;
+  --coral-ground: #2a1510;
+
+  --font-text: 'Onest Variable', system-ui, sans-serif;
+  --font-heading: 'Geologica Variable', 'Onest Variable', system-ui, sans-serif;
+  --font-code: 'JetBrains Mono Variable', ui-monospace, monospace;
+
+  color-scheme: dark;
+  font-family: var(--font-text);
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--text);
+  background: var(--ground);
+}
+
 *,
 *::before,
 *::after {
   box-sizing: border-box;
 }
 
-:root {
-  color-scheme: dark;
-  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  line-height: 1.5;
-  color: #e6e8ec;
-  background: #0b0d12;
-}
-
 body {
   margin: 0;
 }
 
+a {
+  color: var(--gold-link);
+}
+
+button,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--gold-link);
+  outline-offset: 2px;
+}
+
+pre {
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: var(--ground);
+  font-family: var(--font-code);
+  font-size: 13.5px;
+  overflow-x: auto;
+}
+
+p {
+  margin: 0;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* --- Layout: the conversation scrolls, the message box stays at the bottom --- */
+
 .app {
-  max-width: 900px;
+  height: 100vh;
+  display: flex;
+}
+
+.chat {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.scroll {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.bottom {
+  width: 100%;
+  max-width: 808px;
   margin: 0 auto;
-  padding: 24px;
+  padding: 0 24px 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* --- Empty state ------------------------------------------------------------ */
+
+.empty {
+  flex: 1;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 24px 24px 22px;
+}
+
+.empty h1 {
+  margin: 0;
+  text-align: center;
+  font-family: var(--font-heading);
+  font-weight: 300;
+  font-size: 38px;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+/* --- Messages ---------------------------------------------------------------- */
+
+.messages {
+  width: 100%;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 32px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.user-message {
+  align-self: flex-end;
+  max-width: 80%;
+  padding: 12px 18px;
+  border-radius: 18px 18px 4px 18px;
+  background: var(--bubble);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.reply-status {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.reply-status.generating {
+  color: var(--coral-text);
+}
+
+.reply-status.generating .spinner {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.reply-text {
+  font-size: 16px;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.reply-error {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.reply-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: -14px;
+}
+
+/* --- Cards (errors and empty states) ---------------------------------------- */
+
+.card {
+  padding: 20px 24px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--panel);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.card pre {
+  width: 100%;
+}
+
+.card-title {
+  font-weight: 600;
+  font-size: 17px;
+}
+
+.card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.notice {
+  font-size: 14px;
+  color: var(--muted);
+}
+
+/* --- The message box --------------------------------------------------------- */
+
+.composer {
+  padding: 16px 16px 12px 20px;
+  border: 1px solid var(--line-strong);
+  border-radius: 22px;
+  background: var(--panel);
+  transition: border-color 0.3s;
+}
+
+/* Focus shows on the whole box (not a ring inside it). Generating wins. */
+.composer:focus-within {
+  border-color: #8f7a55;
+}
+
+.composer.generating {
+  border-color: var(--coral-line);
+}
+
+.composer textarea:focus-visible {
+  outline: none;
+}
+
+.composer textarea {
+  display: block;
+  width: 100%;
+  min-height: 3.2em;
+  max-height: 240px;
+  field-sizing: content; /* grows with the text, in browsers that support it */
+  border: 0;
+  resize: none;
+  background: transparent;
+  font-size: 16px;
+  outline-offset: 6px;
+}
+
+.composer textarea::placeholder {
+  color: var(--muted);
+}
+
+.composer-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.spacer {
+  flex: 1;
+}
+
+/* --- Buttons ----------------------------------------------------------------- */
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+.primary {
+  min-height: 44px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--gold);
+  color: var(--gold-text);
+  font-weight: 600;
+}
+
+.stop {
+  min-height: 44px;
+  padding: 0 22px;
+  border: 1px solid var(--coral);
+  border-radius: 12px;
+  background: var(--coral-ground);
+  color: #ffb59a;
+  font-weight: 600;
+}
+
+.secondary {
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel);
+  font-size: 14px;
+}
+
+/* --- Model picker ------------------------------------------------------------ */
+
+.model-picker {
+  position: relative;
+}
+
+.chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: transparent;
+  font-size: 14px;
+}
+
+.chevron {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.menu {
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + 10px);
+  z-index: 4;
+  width: 340px;
+  max-width: calc(100vw - 48px);
+  max-height: 360px;
+  overflow-y: auto;
+  padding: 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: 14px;
+  background: var(--panel-raised);
+}
+
+.menu-item {
+  display: flex;
+  width: 100%;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  text-align: left;
+}
+
+.menu-item:hover,
+.menu-item[aria-current='true'] {
+  background: #2e2720;
+}
+
+.menu-refresh {
+  margin-top: 4px;
+  border-top: 1px solid var(--line);
+  border-radius: 0 0 9px 9px;
+  color: var(--gold-link);
+  font-size: 14px;
+}
+
+/* --- Motion -------------------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .reply-status.generating .spinner {
+    animation: none;
+  }
+  .composer {
+    transition: none;
+  }
 }
